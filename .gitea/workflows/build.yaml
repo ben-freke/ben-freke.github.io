@@ -85,11 +85,11 @@ jobs:
           secrets: |
             kvv2/data/personal-pipelines/minio minio_access_key | MINIO_ACCESS_KEY ;
             kvv2/data/personal-pipelines/minio minio_secret_key | MINIO_SECRET_KEY ;
-
-      - name: Minio Deploy
+      
+      - name: Deploy to MinIO
         uses: hkdobrev/minio-deploy-action@v1
         with:
-          endpoint: https://vault.management.artemis.directory
+          endpoint: https://minio.artemis.directory
           access_key: ${{ steps.vault-secrets.outputs.MINIO_ACCESS_KEY }}
           secret_key: ${{ steps.vault-secrets.outputs.MINIO_SECRET_KEY }}
           bucket: public-websites
