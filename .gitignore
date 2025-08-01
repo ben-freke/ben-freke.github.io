@@ -1,6 +1,9 @@
-/public/
-/resources/_gen/
+# IDE files
+.idea/
 
-hugo.exe
-hugo.linux
-hugo.darwin
+# Terraform files
+.terraform/
+.terraform.lock.hcl
+
+# OpenTofu version file
+.opentofu-version 
