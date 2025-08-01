@@ -1,0 +1,95 @@
+name: Build Hugo site
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      HUGO_VERSION: 0.124.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      
+      - name: Install Hugo CLI
+        run: |
+          wget -O ${{ runner.temp }}/hugo.deb https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb \
+          && sudo dpkg -i ${{ runner.temp }}/hugo.deb
+      
+      - name: Install Dart Sass
+        run: sudo snap install dart-sass
+      
+      - name: Install Node.js dependencies
+        run: "[[ -f package-lock.json || -f npm-shrinkwrap.json ]] && npm ci || true"
+      
+      - name: Build with Hugo
+        env:
+          # For maximum backward compatibility with Hugo modules
+          HUGO_ENVIRONMENT: production
+          HUGO_ENV: production
+        run: |
+          hugo \
+            --gc \
+            --minify \
+            --baseURL "/"
+      
+      - name: List built files
+        run: |
+          echo "Built files in public directory:"
+          find ./public -type f | head -20
+          echo "Total files: $(find ./public -type f | wc -l)"
+      
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v3
+        with:
+          name: hugo-site
+          path: ./public
+          retention-days: 30
+      
+      - name: Create build info
+        run: |
+          echo "Build completed at $(date)" > build-info.txt
+          echo "Hugo version: ${HUGO_VERSION}" >> build-info.txt
+          echo "Commit: ${{ github.sha }}" >> build-info.txt
+          echo "Branch: ${{ github.ref_name }}" >> build-info.txt
+      
+      - name: Upload build info
+        uses: actions/upload-artifact@v3
+        with:
+          name: build-info
+          path: build-info.txt
+          retention-days: 30
+      
+      - name: Import Secrets
+        id: vault-secrets
+        uses: hashicorp/vault-action@v2.4.0
+        with:
+          url: https://vault.management.artemis.directory
+          method: approle
+          roleId: ${{ secrets.VAULT_ROLE_ID }}
+          secretId: ${{ secrets.VAULT_SECRET_ID }}
+          exportToken: true
+          secrets: |
+            kvv2/data/personal-pipelines/minio minio_access_key | MINIO_ACCESS_KEY ;
+            kvv2/data/personal-pipelines/minio minio_secret_key | MINIO_SECRET_KEY ;
+      
+      - name: Deploy to MinIO
+        uses: minio/action@v1
+        with:
+          endpoint: https://vault.management.artemis.directory
+          access-key: ${{ steps.vault-secrets.outputs.MINIO_ACCESS_KEY }}
+          secret-key: ${{ steps.vault-secrets.outputs.MINIO_SECRET_KEY }}
+          bucket: public-websites
+          source: ./public
+          target: benfreke.io
+          delete: true
