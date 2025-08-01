@@ -84,12 +84,11 @@ jobs:
             kvv2/data/personal-pipelines/minio minio_secret_key | MINIO_SECRET_KEY ;
       
       - name: Deploy to MinIO
-        uses: minio/action@v1
+        uses: hkdobrev/minio-deploy-action@v1
         with:
           endpoint: https://vault.management.artemis.directory
-          access-key: ${{ steps.vault-secrets.outputs.MINIO_ACCESS_KEY }}
-          secret-key: ${{ steps.vault-secrets.outputs.MINIO_SECRET_KEY }}
+          access_key: ${{ steps.vault-secrets.outputs.MINIO_ACCESS_KEY }}
+          secret_key: ${{ steps.vault-secrets.outputs.MINIO_SECRET_KEY }}
           bucket: public-websites
-          source: ./public
-          target: benfreke.io
-          delete: true
+          source_dir: public
+          target_dir: benfreke.io
