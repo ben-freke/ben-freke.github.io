@@ -94,4 +94,4 @@ jobs:
           secret_key: ${{ steps.vault-secrets.outputs.MINIO_SECRET_KEY }}
           bucket: public-websites
           source_dir: public
-          target_dir: /
+          target_dir: benfreke.io/
