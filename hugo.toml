@@ -6,11 +6,10 @@ theme = "hello-friend-ng"
 PygmentsCodeFences = true
 PygmentsStyle = "monokai"
 
-paginate  = 10
+[pagination]
+  pagerSize = 10
 rssLimit  = 10  # Maximum number of items in the RSS feed.
 copyright = "This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License." # This message is only used by the RSS template.
-
-googleAnalytics = "G-ZW5M3F9G0Q"
 
 archetypeDir = "archetypes"
 contentDir   = "content"
@@ -47,6 +46,7 @@ category = "categories"
 series   = "series"
 
 [params]
+googleAnalytics = "G-ZW5M3F9G0Q"
 dateform        = "2 Jan 2006"
 dateformShort   = "2 Jan"
 dateformNum     = "02-01-2006"
