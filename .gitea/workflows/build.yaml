@@ -26,11 +26,7 @@ jobs:
           && sudo dpkg -i ${{ runner.temp }}/hugo.deb
       
       - name: Install Dart Sass
-        run: |
-          wget -O ${{ runner.temp }}/dart-sass.tar.gz https://github.com/sass/dart-sass/releases/download/1.69.5/dart-sass-1.69.5-linux-x64.tar.gz
-          tar -xzf ${{ runner.temp }}/dart-sass.tar.gz -C ${{ runner.temp }}/
-          sudo mv ${{ runner.temp }}/dart-sass/sass /usr/local/bin/
-          sudo chmod +x /usr/local/bin/sass
+        run: sudo snap install dart-sass
       
       - name: Install Node.js dependencies
         run: "[[ -f package-lock.json || -f npm-shrinkwrap.json ]] && npm ci || true"
@@ -94,4 +90,4 @@ jobs:
           secret_key: ${{ steps.vault-secrets.outputs.MINIO_SECRET_KEY }}
           bucket: public-websites
           source_dir: public
-          target_dir: benfreke.io
+          target_dir: /
