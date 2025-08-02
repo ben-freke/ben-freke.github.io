@@ -1,4 +1,4 @@
-baseURL = ""
+baseURL = "/"
 title   = "Ben Freke"
 languageCode = "en-gb"
 theme = "hello-friend-ng"
