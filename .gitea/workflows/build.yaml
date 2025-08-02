@@ -92,6 +92,6 @@ jobs:
           endpoint: https://minio.artemis.directory
           access_key: ${{ steps.vault-secrets.outputs.MINIO_ACCESS_KEY }}
           secret_key: ${{ steps.vault-secrets.outputs.MINIO_SECRET_KEY }}
-          bucket: public-websites
+          bucket: public-websites/
           source_dir: public
           target_dir: benfreke.io/
